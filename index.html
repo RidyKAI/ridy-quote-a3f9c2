@@ -42,6 +42,9 @@ textarea#pasteBox:focus{border-color:var(--brand);background:#fff}
 .btn-primary:active{background:var(--brand-d)}
 .btn-ghost{padding:13px 16px;border-radius:var(--radius-sm);border:1px solid var(--border);background:#fff;color:var(--text2);font-size:14px;font-weight:600;cursor:pointer}
 .btn-ghost:active{background:var(--card2)}
+.btn-ocr{width:100%;margin-top:8px;padding:12px;border-radius:var(--radius-sm);border:1px dashed var(--brand);background:#eef0ff;color:var(--brand);font-size:14px;font-weight:700;cursor:pointer}
+.btn-ocr:active{background:#e2e6ff}
+.ocr-status{margin-top:8px;font-size:12.5px;color:var(--text2);min-height:16px;line-height:1.5}
 
 .cust-box{background:var(--card2);border:1px solid var(--border2);border-radius:var(--radius-sm);padding:12px 14px;margin-top:12px;font-size:13px;line-height:1.85;color:var(--text2)}
 .cust-box strong{color:var(--text);font-weight:600}
@@ -134,6 +137,9 @@ select:disabled{opacity:.45}
       <button class="btn-primary" id="analyzeBtn">🔍 분석해서 자동 채우기</button>
       <button class="btn-ghost" id="clearBtn">초기화</button>
     </div>
+    <button class="btn-ocr" id="ocrBtn">📷 캡처 이미지로 채우기 (슬랙 카드 캡처)</button>
+    <input type="file" id="ocrFile" accept="image/*" style="display:none">
+    <div id="ocrStatus" class="ocr-status"></div>
     <div id="custArea"></div>
   </div>
 
@@ -230,15 +236,25 @@ function updateModelSelect(){
 
 /* ===== 문의 파싱 ===== */
 function getField(lines, keys){
+  const SEP=/^[\s:：.·,\-–—=]+/;  // OCR이 ':'을 '.' 등으로 잘못 읽어도 구분자로 인정
+  // 1순위: 줄이 키로 시작하면 나머지를 값으로 (문장부호 오인식에 강함)
   for(const line of lines){
-    const idx=line.indexOf(':');
+    const s=line.trim();
+    for(const key of keys){
+      if(s.startsWith(key)) return s.slice(key.length).replace(SEP,'').trim();
+    }
+  }
+  // 2순위: ':' 또는 '：' 기준 정확 일치
+  for(const line of lines){
+    const idx=line.search(/[:：]/);
     if(idx<0)continue;
     const k=line.slice(0,idx).trim();
     const v=line.slice(idx+1).trim();
     if(keys.includes(k)) return v;
   }
+  // 3순위: ':' 기준 포함 매칭
   for(const line of lines){
-    const idx=line.indexOf(':');
+    const idx=line.search(/[:：]/);
     if(idx<0)continue;
     const k=line.slice(0,idx).trim();
     const v=line.slice(idx+1).trim();
@@ -457,6 +473,8 @@ function initApp(){
   D = window.RIDY_PRICES;
   document.getElementById('analyzeBtn').addEventListener('click',analyze);
   document.getElementById('copyBtn').addEventListener('click',doCopy);
+  document.getElementById('ocrBtn').addEventListener('click',()=>document.getElementById('ocrFile').click());
+  document.getElementById('ocrFile').addEventListener('change',handleOcrFile);
   document.getElementById('clearBtn').addEventListener('click',()=>{
     document.getElementById('pasteBox').value='';
     document.getElementById('custArea').innerHTML='';
@@ -480,6 +498,42 @@ function initApp(){
   document.getElementById('selIns').addEventListener('change',e=>{curIns=e.target.value;render();});
   document.getElementById('selAge').addEventListener('change',e=>{curAge=e.target.value;render();});
   render();
+}
+
+/* ===== 캡처 이미지 → 글자 추출(OCR) ===== */
+let tesseractLoading=null;
+function loadTesseract(){
+  if(window.Tesseract) return Promise.resolve();
+  if(tesseractLoading) return tesseractLoading;
+  tesseractLoading=new Promise((res,rej)=>{
+    const s=document.createElement('script');
+    s.src='https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
+    s.onload=()=>res(); s.onerror=()=>rej(new Error('tesseract load fail'));
+    document.head.appendChild(s);
+  });
+  return tesseractLoading;
+}
+async function handleOcrFile(e){
+  const f=e.target.files&&e.target.files[0];
+  const st=document.getElementById('ocrStatus');
+  if(!f){return;}
+  try{
+    st.textContent='📷 이미지 준비 중…';
+    await loadTesseract();
+    st.textContent='🔎 글자 읽는 중… (처음 한 번은 20~40초 걸릴 수 있어요)';
+    const worker=await Tesseract.createWorker('kor+eng',1,{logger:m=>{
+      if(m.status==='recognizing text'){ st.textContent='🔎 글자 읽는 중… '+Math.round((m.progress||0)*100)+'%'; }
+    }});
+    const {data}=await worker.recognize(f);
+    await worker.terminate();
+    const text=(data&&data.text)||'';
+    document.getElementById('pasteBox').value=text;
+    analyze();
+    st.textContent='✅ 읽기 완료 — 아래 인식 결과와 조건이 맞는지 꼭 확인하세요';
+  }catch(err){
+    st.textContent='⚠ 이미지 읽기 실패. 더 선명하게 캡처하거나 다시 시도해 주세요.';
+  }
+  e.target.value='';
 }
 
 /* ===== 비밀번호 잠금 ===== */
