@@ -2,7 +2,7 @@
    · 앱을 오프라인에서도 열 수 있게 파일을 캐시합니다.
    · 단가(prices.js)를 고친 뒤에는 아래 CACHE 버전 숫자를 +1 해주세요.
      (그래야 폰이 새 단가를 다시 받아갑니다. 예: v1 → v2)                */
-const CACHE = 'ridy-quote-v2';
+const CACHE = 'ridy-quote-v3';
 const ASSETS = [
   './',
   './index.html',
