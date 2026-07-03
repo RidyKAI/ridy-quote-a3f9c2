@@ -1,0 +1,520 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#4054E7">
+<meta name="robots" content="noindex, nofollow">
+<title>RIDY 견적 도우미</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+:root{
+  --bg:#f4f4f5; --card:#ffffff; --card2:#f7f7f8;
+  --text:#18181b; --text2:#71717a; --text3:#a1a1aa;
+  --border:#e4e4e7; --border2:#ededf0;
+  --brand:#4054E7; --brand-d:#3243c8;
+  --radius:14px; --radius-sm:10px;
+  --sans:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","맑은 고딕",system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{background:var(--bg)}
+body{font-family:var(--sans);color:var(--text);line-height:1.5;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) calc(env(safe-area-inset-bottom) + 90px) env(safe-area-inset-left)}
+.wrap{max-width:520px;margin:0 auto;padding:16px 16px 24px}
+
+/* header */
+.top{display:flex;align-items:center;gap:10px;padding:6px 0 16px}
+.top .mark{width:44px;height:44px;flex-shrink:0;object-fit:contain}
+.top h1{font-size:17px;font-weight:700;letter-spacing:-.3px}
+.top h1 b{color:var(--brand);font-weight:800}
+.top .sub{font-size:12px;color:var(--text2);margin-top:1px}
+
+.sec{font-size:12px;font-weight:700;color:var(--text2);margin:0 2px 8px;display:flex;align-items:center;gap:6px}
+.sec .n{width:18px;height:18px;border-radius:6px;background:var(--brand);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:700}
+
+.panel{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:14px;margin-bottom:18px}
+
+textarea#pasteBox{width:100%;min-height:110px;padding:12px;border-radius:var(--radius-sm);border:1px solid var(--border);background:var(--card2);color:var(--text);font-size:15px;line-height:1.55;font-family:var(--sans);resize:vertical;outline:none}
+textarea#pasteBox:focus{border-color:var(--brand);background:#fff}
+.paste-btns{display:flex;gap:8px;margin-top:10px}
+.btn-primary{flex:1;padding:13px;border-radius:var(--radius-sm);border:none;background:var(--brand);color:#fff;font-size:15px;font-weight:700;cursor:pointer}
+.btn-primary:active{background:var(--brand-d)}
+.btn-ghost{padding:13px 16px;border-radius:var(--radius-sm);border:1px solid var(--border);background:#fff;color:var(--text2);font-size:14px;font-weight:600;cursor:pointer}
+.btn-ghost:active{background:var(--card2)}
+
+.cust-box{background:var(--card2);border:1px solid var(--border2);border-radius:var(--radius-sm);padding:12px 14px;margin-top:12px;font-size:13px;line-height:1.85;color:var(--text2)}
+.cust-box strong{color:var(--text);font-weight:600}
+.cust-box .src-tag{display:inline-block;font-size:11px;font-weight:600;padding:3px 9px;border-radius:6px;background:var(--brand);color:#fff;margin-bottom:8px}
+.cust-box .warn{color:var(--brand);font-weight:600}
+.cust-box .ok{color:#16a34a;font-weight:600}
+
+.tab-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.tab{padding:11px 8px;border-radius:var(--radius-sm);border:1px solid var(--border);background:#fff;color:var(--text2);font-size:14px;font-weight:600;cursor:pointer;text-align:center}
+.tab:active{background:var(--card2)}
+.tab.active{background:var(--brand);border-color:var(--brand);color:#fff}
+
+.field{margin-bottom:12px}
+.field:last-child{margin-bottom:0}
+.field > label{display:block;font-size:12px;font-weight:600;color:var(--text2);margin-bottom:6px;padding-left:2px}
+select{width:100%;padding:12px;border-radius:var(--radius-sm);border:1px solid var(--border);background:var(--card2);color:var(--text);font-size:15px;font-family:var(--sans);
+  appearance:none;-webkit-appearance:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M2 4l4 4 4-4' stroke='%2371717a' stroke-width='1.6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 12px center;padding-right:34px}
+select:focus{outline:none;border-color:var(--brand);background-color:#fff}
+select:disabled{opacity:.45}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+/* result */
+.result-head{font-size:12px;color:var(--text2);margin-bottom:12px;line-height:1.6}
+.price-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.pcard{background:var(--card2);border:1px solid var(--border2);border-radius:var(--radius-sm);padding:12px}
+.pcard .l{font-size:11px;color:var(--text2);margin-bottom:5px}
+.pcard .v{font-size:19px;font-weight:700;color:var(--text);letter-spacing:-.3px}
+.pcard .v small{font-size:12px;color:var(--text2);font-weight:500}
+.pcard.accent{background:#eef0ff;border-color:#cbd3fb}
+.pcard.accent .v{color:var(--brand)}
+.info-line{background:var(--card2);border:1px solid var(--border2);border-radius:var(--radius-sm);padding:10px 12px;margin-bottom:12px;font-size:13px;color:var(--text2)}
+.info-line strong{color:var(--text);font-weight:600}
+.msg-preview{background:var(--card2);border:1px solid var(--border2);border-radius:var(--radius-sm);padding:14px;font-size:13.5px;line-height:1.7;color:var(--text);white-space:pre-wrap;word-break:break-word;max-height:320px;overflow-y:auto}
+
+.empty{text-align:center;padding:34px 16px;color:var(--text3);font-size:14px}
+
+/* sticky copy bar */
+.copybar{position:fixed;left:0;right:0;bottom:0;z-index:50;
+  padding:12px 16px calc(12px + env(safe-area-inset-bottom));
+  background:linear-gradient(to top, var(--bg) 62%, rgba(244,244,245,0));
+  display:none}
+.copybar.show{display:block}
+.copybar .inner{max-width:520px;margin:0 auto}
+.copy-btn{width:100%;padding:16px;border-radius:var(--radius);border:none;background:var(--brand);color:#fff;font-size:16px;font-weight:800;cursor:pointer;box-shadow:0 6px 18px rgba(64,84,231,.32)}
+.copy-btn:active{background:var(--brand-d)}
+.copy-btn.done{background:#16a34a;box-shadow:0 6px 18px rgba(22,163,74,.32)}
+
+/* 비밀번호 잠금화면 */
+#gate{position:fixed;inset:0;z-index:1000;background:var(--brand);display:flex;align-items:center;justify-content:center;padding:24px}
+.gate-card{background:#fff;border-radius:20px;padding:32px 24px;width:100%;max-width:340px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.28)}
+.gate-card img{margin-bottom:14px}
+.gate-title{font-size:18px;font-weight:800;color:var(--text)}
+.gate-sub{font-size:13px;color:var(--text2);margin:6px 0 18px}
+#gatePw{width:100%;padding:14px;border-radius:12px;border:1px solid var(--border);background:var(--card2);font-size:16px;text-align:center;outline:none;font-family:var(--sans)}
+#gatePw:focus{border-color:var(--brand);background:#fff}
+#gateBtn{width:100%;margin-top:12px;padding:14px;border-radius:12px;border:none;background:var(--brand);color:#fff;font-size:16px;font-weight:800;cursor:pointer}
+#gateBtn:active{background:var(--brand-d)}
+.gate-msg{margin-top:12px;font-size:13px;color:#dc2626;min-height:18px}
+</style>
+</head>
+<body>
+
+<div id="gate">
+  <div class="gate-card">
+    <img src="logo-mark.png" alt="RIDY" width="56" height="56">
+    <div class="gate-title"><b style="color:var(--brand)">RIDY</b> 견적 도우미</div>
+    <div class="gate-sub">비밀번호를 입력하세요</div>
+    <input id="gatePw" type="password" placeholder="비밀번호" autocomplete="off" autocapitalize="off">
+    <button id="gateBtn">들어가기</button>
+    <div id="gateMsg" class="gate-msg"></div>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <div class="top">
+    <img class="mark" src="logo-mark.png" alt="RIDY" width="44" height="44">
+    <div>
+      <h1><b>RIDY</b> 견적 도우미</h1>
+      <div class="sub">문의 붙여넣기 → 자동 분석 → 견적 문구 복사</div>
+    </div>
+  </div>
+
+  <div class="sec"><span class="n">1</span> 에어테이블 문의 붙여넣기</div>
+  <div class="panel">
+    <textarea id="pasteBox" placeholder="에어테이블 문의 내용을 그대로 붙여넣으세요&#10;(라이트바겐 / 홈페이지 양식 모두 가능)"></textarea>
+    <div class="paste-btns">
+      <button class="btn-primary" id="analyzeBtn">🔍 분석해서 자동 채우기</button>
+      <button class="btn-ghost" id="clearBtn">초기화</button>
+    </div>
+    <div id="custArea"></div>
+  </div>
+
+  <div class="sec"><span class="n">2</span> 조건 확인 · 수정</div>
+  <div class="panel">
+    <div class="tab-row" id="typeTabs">
+      <div class="tab" data-t="b2b">배달대행 지사</div>
+      <div class="tab active" data-t="b2c">개인 고객</div>
+      <div class="tab" data-t="motonest">모토네스트</div>
+      <div class="tab" data-t="fr">FR 전용</div>
+    </div>
+
+    <div class="field">
+      <label>상품 구분</label>
+      <select id="selPlan">
+        <option value="">선택하세요</option>
+        <option value="start">Start (반납형)</option>
+        <option value="pro">Pro (인수형)</option>
+        <option value="premium">Premium</option>
+      </select>
+    </div>
+
+    <div class="grid2">
+      <div class="field">
+        <label>보험</label>
+        <select id="selIns">
+          <option value="종합">종합보험</option>
+          <option value="책임">책임보험</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>나이</label>
+        <select id="selAge">
+          <option value="만 35세">만 35세 이상</option>
+          <option value="만 30세">만 30세</option>
+          <option value="만 26세">만 26세</option>
+          <option value="만 24세">만 24세 (특가)</option>
+          <option value="만 21세">만 21세 (특가)</option>
+          <option value="만 19세">만 19세</option>
+          <option value="전연령">전연령</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="grid2">
+      <div class="field">
+        <label>기간</label>
+        <select id="selPeriod" disabled><option>상품 먼저 선택</option></select>
+      </div>
+      <div class="field">
+        <label>차량 모델</label>
+        <select id="selModel" disabled><option>기간 먼저 선택</option></select>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec"><span class="n">3</span> 고객 발송용 멘트</div>
+  <div class="panel" id="resultPanel">
+    <div id="resultArea"><div class="empty">문의를 붙여넣고 분석하거나,<br>위에서 조건을 직접 선택하세요</div></div>
+  </div>
+
+</div>
+
+<div class="copybar" id="copybar">
+  <div class="inner">
+    <button class="copy-btn" id="copyBtn">📋 견적 문구 복사</button>
+  </div>
+</div>
+
+<script>
+let D;
+const PLAN_LABEL={start:'Start (반납형)',pro:'Pro (인수형)',premium:'Premium'};
+const TYPE_LABEL={b2b:'배달대행 지사',b2c:'개인 고객',motonest:'모토네스트',fr:'FR 전용'};
+let curType='b2c',curPlan='',curPeriod='',curModel='',curIns='종합',curAge='만 35세',curName='';
+
+function getPeriods(){if(!curPlan)return[];return[...new Set((D[curType][curPlan]||[]).map(i=>i.period))];}
+function getModels(){if(!curPlan||!curPeriod)return[];return(D[curType][curPlan]||[]).filter(i=>i.period===curPeriod).map(i=>i.model);}
+function getItem(){if(!curPlan||!curPeriod||!curModel)return null;return(D[curType][curPlan]||[]).find(i=>i.period===curPeriod&&i.model===curModel)||null;}
+
+function updatePeriodSelect(){
+  const sel=document.getElementById('selPeriod');
+  const periods=getPeriods();
+  if(!periods.length){sel.disabled=true;sel.innerHTML='<option>상품 먼저 선택</option>';return;}
+  sel.disabled=false;sel.innerHTML=periods.map(p=>`<option value="${p}">${p}</option>`).join('');
+  curPeriod=periods[0];sel.value=curPeriod;updateModelSelect();
+}
+function updateModelSelect(){
+  const sel=document.getElementById('selModel');
+  const models=getModels();
+  if(!models.length){sel.disabled=true;sel.innerHTML='<option>기간 먼저 선택</option>';return;}
+  sel.disabled=false;sel.innerHTML=models.map(m=>`<option value="${m}">${m}</option>`).join('');
+  curModel=models[0];sel.value=curModel;render();
+}
+
+/* ===== 문의 파싱 ===== */
+function getField(lines, keys){
+  for(const line of lines){
+    const idx=line.indexOf(':');
+    if(idx<0)continue;
+    const k=line.slice(0,idx).trim();
+    const v=line.slice(idx+1).trim();
+    if(keys.includes(k)) return v;
+  }
+  for(const line of lines){
+    const idx=line.indexOf(':');
+    if(idx<0)continue;
+    const k=line.slice(0,idx).trim();
+    const v=line.slice(idx+1).trim();
+    if(keys.some(key=>k.includes(key))) return v;
+  }
+  return '';
+}
+
+function calcAge(birthStr){
+  const d=(birthStr||'').replace(/\D/g,'');
+  if(d.length<6)return null;
+  const yy=parseInt(d.slice(0,2),10),mm=parseInt(d.slice(2,4),10),dd=parseInt(d.slice(4,6),10);
+  const now=new Date();
+  let year=2000+yy; if(year>now.getFullYear())year=1900+yy;
+  let age=now.getFullYear()-year;
+  const beforeBday=((now.getMonth()+1)<mm)||(((now.getMonth()+1)===mm)&&(now.getDate()<dd));
+  if(beforeBday)age--;
+  return age;
+}
+function ageToBucket(age){
+  if(age===null||isNaN(age))return null;
+  const buckets=[35,30,26,24,21,19];
+  for(const b of buckets){if(age>=b)return '만 '+b+'세';}
+  return '만 19세';
+}
+
+function detectIns(text){
+  if(/책임/.test(text))return '책임';
+  if(/종합/.test(text))return '종합';
+  return null;
+}
+function detectPlan(text){
+  if(/반납/.test(text))return 'start';
+  if(/인수/.test(text))return 'pro';
+  return null;
+}
+function detectPeriod(text){
+  const t=text.replace(/\s/g,'');
+  if(/540일|18개월/.test(t))return '540일';
+  if(/360일|12개월/.test(t))return '360일';
+  if(/180일|6개월/.test(t))return '180일';
+  if(/90일|3개월/.test(t))return '90일';
+  if(/30일|1개월/.test(t))return '30일';
+  return null;
+}
+function detectModel(text){
+  const t=text.toLowerCase().replace(/\s/g,'');
+  const map=[
+    {k:['tmax'],plan:'premium',token:'TMAX'},
+    {k:['x-adv','xadv'],plan:'premium',token:'X-ADV'},
+    {k:['forza750','forza 750'],plan:'premium',token:'Forza750'},
+    {k:['c400gt'],plan:'premium',token:'C400GT'},
+    {k:['c400x'],plan:'premium',token:'C400X'},
+    {k:['adv350'],plan:'pro',token:'ADV350'},
+    {k:['adv125'],plan:'pro',token:'ADV125'},
+    {k:['존테스350','350d'],plan:'pro',token:'존테스350D'},
+    {k:['존테스368','368g'],plan:'pro',token:'존테스368G'},
+    {k:['존테스125','존테스'],plan:'pro',token:'존테스125D'},
+    {k:['포르자','forza350'],plan:'pro',token:'포르자350'},
+    {k:['xmax'],plan:'pro',token:'XMAX300'},
+    {k:['슈퍼커브','커브'],plan:'pro',token:'슈퍼커브E5'},
+    {k:['nmax'],plan:null,token:'NMAX'},
+    {k:['pcx'],plan:null,token:'PCX'},
+  ];
+  for(const m of map){
+    if(m.k.some(kw=>t.includes(kw.toLowerCase().replace(/\s/g,''))))return m;
+  }
+  return null;
+}
+
+function analyze(){
+  const raw=document.getElementById('pasteBox').value;
+  if(!raw.trim()){renderCust(null);return;}
+  const lines=raw.split('\n');
+  const name=getField(lines,['이름','Full Name']);
+  const phone=getField(lines,['연락처','Phone Number','Phone']);
+  const birth=getField(lines,['생년월일']);
+  const bizType=getField(lines,['개인/사업자 구분','개인/사업자']);
+  const addr=getField(lines,['탁송 받을 주소'])||getField(lines,['주소']);
+  const gubun=getField(lines,['구분']);
+  const chajong=getField(lines,['차종']);
+  const insField=getField(lines,['보험']);
+  const pickup=getField(lines,['픽업/탁송','픽업','탁송']);
+  const source=/라이트바겐|Reitwagen/i.test(raw)?'라이트바겐':(/홈페이지|WEBSITE|source/i.test(raw)?'홈페이지':'');
+
+  const age=calcAge(birth);
+  const bucket=ageToBucket(age);
+  const ins=detectIns(insField)||detectIns(gubun+' '+raw);
+  const md=detectModel(chajong)||detectModel(raw);
+  let plan=(md&&md.plan)?md.plan:(detectPlan(gubun)||detectPlan(raw)||'pro');
+  const period=detectPeriod(gubun)||detectPeriod(raw);
+
+  curName=name||'';
+
+  if(bucket){curAge=bucket;document.getElementById('selAge').value=bucket;}
+  if(ins){curIns=ins;document.getElementById('selIns').value=ins;}
+  curPlan=plan;document.getElementById('selPlan').value=plan;
+  updatePeriodSelect();
+  const sp=document.getElementById('selPeriod');
+  const wantPeriod=period||(plan==='start'?null:'360일');
+  if(wantPeriod){
+    const opt=[...sp.options].find(o=>o.value===wantPeriod);
+    if(opt){sp.value=wantPeriod;curPeriod=wantPeriod;updateModelSelect();}
+  }
+  if(md&&md.token){
+    const sm=document.getElementById('selModel');
+    const norm=s=>s.toLowerCase().replace(/\s/g,'');
+    const opt=[...sm.options].find(o=>norm(o.value).includes(norm(md.token)));
+    if(opt){sm.value=opt.value;curModel=opt.value;}
+  }
+
+  renderCust({name,phone,birth,age,bizType,addr,gubun,chajong,insField,pickup,source,bucket,ins,plan,wantPeriod,modelMatched:curModel});
+  render();
+}
+
+function renderCust(c){
+  const area=document.getElementById('custArea');
+  if(!c){area.innerHTML='';return;}
+  const warnList=[];
+  if(!c.bucket)warnList.push('생년월일 못 읽음 → 나이 직접 선택');
+  if(!c.ins)warnList.push('보험 자동인식 실패 → 직접 선택');
+  if(!c.modelMatched)warnList.push('차종 자동매칭 실패 → 모델 직접 선택');
+  const ageTxt=(c.age!==null&&!isNaN(c.age))?`만 ${c.age}세 → <strong>${c.bucket}</strong> 구간`:'<span class="warn">인식 실패</span>';
+  area.innerHTML=`
+    <div class="cust-box">
+      ${c.source?`<span class="src-tag">${c.source} 문의</span><br>`:''}
+      <strong>${c.name||'(이름 없음)'}</strong> &nbsp; ${c.phone||''}<br>
+      생년월일: ${c.birth||'-'} (${ageTxt})<br>
+      ${c.bizType?`구분: ${c.bizType} · `:''}${c.gubun?`${c.gubun}`:''}<br>
+      차종(문의): ${c.chajong||'-'}<br>
+      보험(문의): ${c.insField||'-'}<br>
+      ${c.pickup?`픽업/탁송: ${c.pickup}<br>`:''}
+      ${c.addr?`주소: ${c.addr}<br>`:''}
+      ${warnList.length?`<br><span class="warn">⚠ 확인 필요: ${warnList.join(' / ')}</span>`:'<br><span class="ok">✅ 자동 인식 완료</span> — 아래 조건 확인 후 복사'}
+    </div>`;
+}
+
+function buildMsg(item,price,weekly,monthly,planLabel,insLabel,ageLabel,name){
+  const greet=name?`${name} 고객님, 안녕하세요! 라이디 렌탈입니다 🏍️\n\n`:`안녕하세요, 라이디 렌탈입니다 🏍️\n\n`;
+  return greet+
+    `▶ 견적 안내\n`+
+    `─────────────────\n`+
+    `차량: ${item.model}\n`+
+    `상품: ${planLabel} ${item.period}\n`+
+    `보험: ${insLabel} (${ageLabel})\n`+
+    `─────────────────\n`+
+    `💰 보증금: ${item.deposit.toLocaleString()}원\n`+
+    `📅 일 리스료: ${price.toLocaleString()}원 (VAT포함)\n`+
+    `📆 주 납입 예상: ${weekly.toLocaleString()}원\n`+
+    `📆 월 납입 예상: ${monthly.toLocaleString()}원\n`+
+    (item.contract?`📋 의무계약: ${item.contract}\n`:``)+
+    `─────────────────\n`+
+    `📌 계약 안내\n`+
+    `납부 방식은 주선납 / 월선납 중 선택 가능합니다.\n`+
+    `출고 전 보증금 + 첫 선납금을 입금해 주셔야 차량 출고가 가능합니다.\n\n`+
+    `• 주선납: 매주 출고받으신 요일에 결제\n`+
+    `• 월선납: 매월 출고받으신 날짜에 결제\n`+
+    `  (해당 월에 출고일이 없는 경우 말일 결제)\n\n`+
+    `📋 필요 서류\n`+
+    `• 운전면허증\n`+
+    `• 주민등록초본 (과거이력 포함)\n`+
+    `• 신용점수 캡쳐본\n\n`+
+    `🏦 입금 계좌\n`+
+    `우리은행 1005-204-542847\n`+
+    `예금주: 주식회사 와이엑스에스`;
+}
+
+let curMsg='';
+function render(){
+  const item=getItem();
+  const area=document.getElementById('resultArea');
+  const bar=document.getElementById('copybar');
+  if(!item){area.innerHTML='<div class="empty">조건을 모두 선택하면<br>단가와 문구가 표시됩니다</div>';bar.classList.remove('show');curMsg='';return;}
+  const price=item[curIns][curAge];
+  if(price===null||price===undefined){area.innerHTML='<div class="empty">해당 조건의 단가가 없습니다<br>(나이 / 보험 조합 확인)</div>';bar.classList.remove('show');curMsg='';return;}
+  const weekly=Math.round(price*7);
+  const monthly=Math.round(price*30);
+  const insLabel=curIns==='종합'?'종합보험':'책임보험';
+  const msg=buildMsg(item,price,weekly,monthly,PLAN_LABEL[curPlan],insLabel,curAge,curName);
+  curMsg=msg;
+
+  area.innerHTML=`
+    <div class="result-head">${TYPE_LABEL[curType]} · ${PLAN_LABEL[curPlan]} · ${item.model} · ${item.period} · ${insLabel} · ${curAge}${curName?` · <strong>${curName}</strong> 고객`:''}</div>
+    <div class="price-grid">
+      <div class="pcard"><div class="l">보증금</div><div class="v">${item.deposit.toLocaleString()}<small> 원</small></div></div>
+      <div class="pcard accent"><div class="l">일 리스료 (VAT포함)</div><div class="v">${price.toLocaleString()}<small> 원</small></div></div>
+      <div class="pcard"><div class="l">주 납입 예상 (×7)</div><div class="v">${weekly.toLocaleString()}<small> 원</small></div></div>
+      <div class="pcard"><div class="l">월 납입 예상 (×30)</div><div class="v">${monthly.toLocaleString()}<small> 원</small></div></div>
+    </div>
+    ${item.contract?`<div class="info-line"><strong>의무계약</strong> &nbsp;${item.contract}</div>`:''}
+    <div class="msg-preview">${msg}</div>`;
+  bar.classList.add('show');
+}
+
+function doCopy(){
+  if(!curMsg)return;
+  const finish=()=>{
+    const btn=document.getElementById('copyBtn');if(!btn)return;
+    btn.classList.add('done');btn.textContent='✅ 복사 완료!';
+    setTimeout(()=>{btn.classList.remove('done');btn.textContent='📋 견적 문구 복사';},1800);
+  };
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(curMsg).then(finish).catch(()=>fallbackCopy(curMsg,finish));
+  }else{fallbackCopy(curMsg,finish);}
+}
+function fallbackCopy(text,cb){
+  const ta=document.createElement('textarea');
+  ta.value=text;ta.style.position='fixed';ta.style.opacity='0';
+  document.body.appendChild(ta);ta.focus();ta.select();
+  try{document.execCommand('copy');cb();}catch(e){}
+  document.body.removeChild(ta);
+}
+
+/* ===== 앱 초기화 (비밀번호 통과 + 단가 로드 후 실행) ===== */
+function initApp(){
+  D = window.RIDY_PRICES;
+  document.getElementById('analyzeBtn').addEventListener('click',analyze);
+  document.getElementById('copyBtn').addEventListener('click',doCopy);
+  document.getElementById('clearBtn').addEventListener('click',()=>{
+    document.getElementById('pasteBox').value='';
+    document.getElementById('custArea').innerHTML='';
+    curName='';render();
+  });
+  document.getElementById('typeTabs').addEventListener('click',e=>{
+    const t=e.target.closest('.tab');if(!t)return;
+    document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+    t.classList.add('active');curType=t.dataset.t;
+    if(!curPlan)return;
+    const keepPeriod=curPeriod,keepModel=curModel;
+    updatePeriodSelect();
+    const sp=document.getElementById('selPeriod');
+    if(keepPeriod&&[...sp.options].some(o=>o.value===keepPeriod)){sp.value=keepPeriod;curPeriod=keepPeriod;updateModelSelect();}
+    const sm=document.getElementById('selModel');
+    if(keepModel&&[...sm.options].some(o=>o.value===keepModel)){sm.value=keepModel;curModel=keepModel;render();}
+  });
+  document.getElementById('selPlan').addEventListener('change',e=>{curPlan=e.target.value;curPeriod='';curModel='';updatePeriodSelect();});
+  document.getElementById('selPeriod').addEventListener('change',e=>{curPeriod=e.target.value;curModel='';updateModelSelect();});
+  document.getElementById('selModel').addEventListener('change',e=>{curModel=e.target.value;render();});
+  document.getElementById('selIns').addEventListener('change',e=>{curIns=e.target.value;render();});
+  document.getElementById('selAge').addEventListener('change',e=>{curAge=e.target.value;render();});
+  render();
+}
+
+/* ===== 비밀번호 잠금 ===== */
+const PW_HASH='f92718033f7ffae1d69b2799d2604d52517c6ba7e82fd06327a429eaef14dd7a';
+async function sha256hex(s){
+  const buf=await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s));
+  return [...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).join('');
+}
+let dataLoading=false;
+function loadData(){
+  if(dataLoading||window.RIDY_PRICES){ if(window.RIDY_PRICES){document.getElementById('gate').style.display='none';initApp();} return; }
+  dataLoading=true;
+  const s=document.createElement('script');
+  s.src='prices.js';
+  s.onload=()=>{ document.getElementById('gate').style.display='none'; initApp(); };
+  s.onerror=()=>{ dataLoading=false; document.getElementById('gateMsg').textContent='단가 파일을 불러오지 못했습니다. 새로고침 해주세요.'; };
+  document.body.appendChild(s);
+}
+async function tryUnlock(){
+  const v=document.getElementById('gatePw').value;
+  let h; try{ h=await sha256hex(v); }catch(e){ document.getElementById('gateMsg').textContent='이 브라우저에서는 잠금 확인이 안 됩니다.'; return; }
+  if(h===PW_HASH){ localStorage.setItem('ridy_auth', PW_HASH); loadData(); }
+  else { document.getElementById('gateMsg').textContent='비밀번호가 틀렸습니다.'; document.getElementById('gatePw').value=''; }
+}
+if(localStorage.getItem('ridy_auth')===PW_HASH){
+  document.getElementById('gate').style.display='none'; loadData();
+}else{
+  document.getElementById('gateBtn').addEventListener('click',tryUnlock);
+  document.getElementById('gatePw').addEventListener('keydown',e=>{if(e.key==='Enter')tryUnlock();});
+}
+
+/* PWA: 서비스워커 등록 (웹 주소로 열렸을 때만 동작, 로컬 파일이면 조용히 넘어감) */
+if('serviceWorker' in navigator && location.protocol.startsWith('http')){
+  window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{});});
+}
+</script>
+</body>
+</html>
