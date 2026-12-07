@@ -316,7 +316,7 @@ function detectModel(text){
     {k:['포르자','forza350'],plan:'pro',token:'포르자350'},
     {k:['xmax'],plan:'pro',token:'XMAX300'},
     {k:['슈퍼커브','커브'],plan:'pro',token:'슈퍼커브E5'},
-    {k:['nmax'],plan:null,token:'NMAX'},
+    {k:['nmax'],plan:null,token:'PCX'},
     {k:['pcx'],plan:null,token:'PCX'},
   ];
   for(const m of map){
@@ -395,7 +395,7 @@ function renderCust(c){
 function buildMsg(item,price,weekly,monthly,planLabel,insLabel,ageLabel,name){
   const greet=name?`${name} 고객님, 안녕하세요! 라이디 렌탈입니다 🏍️\n\n`:`안녕하세요, 라이디 렌탈입니다 🏍️\n\n`;
   return greet+
-    `▶ 견적 안내\n`+
+    `▶ 견적 안내 (파츠값 별도)\n`+
     `─────────────────\n`+
     `차량: ${item.model}\n`+
     `상품: ${planLabel} ${item.period}\n`+
